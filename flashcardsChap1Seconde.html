@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Chimie Chap1- Corpspur et mélange </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #F6E7FE;
+        }
+        .flashcard-container {
+            perspective: 1000px;
+            width: 80%;
+            max-width: 600px;
+        }
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 10px;
+        }
+        .flashcard-front {
+            background-color: #D68FFA;
+            color: white;
+        }
+        .flashcard-back {
+            background-color: #8427F5;
+            color: white;
+            transform: rotateY(180deg);
+        }
+		#answer {
+		font-family:Comic Sans MS, sans-serif;
+        font-size: 22px;
+        line-height: 1.5;
+		}
+	
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #4CAF93;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 20px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #27F5C2;
+        }
+        .counter {
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+		.nuclide {
+			display: inline-flex;
+			align-items: center;
+			font-size: 22px;
+		}
+		.nuclide-numbers {
+			display: inline-flex;
+			flex-direction: column;
+			align-items: flex-end;
+			font-size: 13px;
+			line-height: 1.1;
+			margin-right: 1px;
+		}
+		.nuclide-sup {
+			order: 1;
+		}
+		.nuclide-sub {
+			order: 2;
+		}
+		
+    </style>
+</head>
+<body>
+    <div class="flashcard-container">
+        <div class="flashcard">
+            <div class="flashcard-inner" id="flashcardInner">
+                <div class="flashcard-front">
+                    <h2 id="question"></h2>
+                </div>
+                <div class="flashcard-back">
+                    <p id="answer"></p>
+                </div>
+            </div>
+        </div>
+        <div class="counter">
+            <span id="current">1</span> / <span id="total">6</span>
+        </div>
+        <div class="navigation">
+            <button id="prev">Précédent</button>
+            <button id="next">Suivant</button>
+            <button id="flip">Retourner</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Mélange homogène VS Mélange hétérogène",
+                answer: "Mélange homogène : mélange où on ne distingue aucun constituant à l’œil nu.</br>Mélange hétérogène : mélange dans lequel on distingue au moins deux constituants à l’œil nu.."
+            },
+            {
+				question: "Définir la masse volumique ρ d’une espèce chimique, préciser les unités.",
+				answer: "<p><strong>Masse volumique : </strong></p> <p>&rho; = m / V </p> <p> <ul> <li> m : masse en grammes (g)</li> <li> V : volume en litre (L)</li></ul><p> La masse volumique correspond à la masse du corps divisée par son volume.</p>"
+			},
+            {
+                question: "Expliquer le principe de la chromatographie sur couche mince et son utilité.",
+                answer: "La CCM permet de distinguer les constituants d’un mélange.</br> On dépose une petite quantité du mélange sur le support. Le support est placé au contact de l’éluant qui migre par capillarité de bas en haut. Chaque constituant migre d’une certaine hauteur et forme une tache."
+            },
+            {
+                question: "Corps pur VS Mélange",
+                answer: "Corps pur : constitué d’une seule espèce chimique. Mélange : constitué d’au moins deux espèces chimiques."
+            },
+            {
+                question: "Comment identifier une espèce chimique par voie chimique ? Donner un exemple.",
+                answer: "À l’aide d’un test chimique.</br> Exemple : le sulfate de cuivre anhydre blanc devient bleu au contact de l’eau (formation de sulfate de cuivre hydraté)."
+            },
+            {
+                question: "Comment identifier une espèce chimique par voie physique ? Donner un exemple.",
+                answer: "À l’aide de propriétés physiques. </br> Exemple : température d’ébullition, température de fusion, spectre d’absorption, indice de réfraction, etc."
+            }
+        ];
+
+        let currentIndex = 0;
+        const flashcardInner = document.getElementById('flashcardInner');
+        const questionElement = document.getElementById('question');
+        const answerElement = document.getElementById('answer');
+        const currentElement = document.getElementById('current');
+        const totalElement = document.getElementById('total');
+
+        totalElement.textContent = questions.length;
+
+        function updateFlashcard() {
+            questionElement.innerHTML = questions[currentIndex].question;
+            answerElement.innerHTML = questions[currentIndex].answer;
+            currentElement.textContent = currentIndex + 1;
+            flashcardInner.style.transform = 'rotateY(0deg)';
+        }
+
+        function flipCard() {
+            const isFlipped = flashcardInner.style.transform === 'rotateY(180deg)';
+            flashcardInner.style.transform = isFlipped ? 'rotateY(0deg)' : 'rotateY(180deg)';
+        }
+
+        document.getElementById('next').addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % questions.length;
+            updateFlashcard();
+        });
+
+        document.getElementById('prev').addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + questions.length) % questions.length;
+            updateFlashcard();
+        });
+
+        document.getElementById('flip').addEventListener('click', flipCard);
+
+        flashcardInner.addEventListener('click', flipCard);
+
+        updateFlashcard();
+    </script>
+</body>
+</html>
